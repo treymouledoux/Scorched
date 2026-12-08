@@ -27,15 +27,18 @@ pub enum LogImportance {
     Info,
     /// Detailed diagnostic information.
     Debug,
+    /// Extremely verbose diagnostic information, below Debug.
+    Trace,
 }
 
 impl LogImportance {
     fn priority(&self) -> u8 {
         match self {
-            LogImportance::Error => 3,
-            LogImportance::Warning => 2,
-            LogImportance::Info => 1,
-            LogImportance::Debug => 0,
+            LogImportance::Trace => 0,
+            LogImportance::Debug => 1,
+            LogImportance::Info => 2,
+            LogImportance::Warning => 3,
+            LogImportance::Error => 4,
         }
     }
 }
@@ -132,8 +135,8 @@ pub fn log_this(data: LogData) {
     let log_path = LOG_PATH.get().unwrap_or(&"logs/");
 
     if !std::path::Path::new(log_path).exists() {
-        if let Err(e) = std::fs::create_dir_all(log_path) {
-            eprintln!("[logging] failed to create log dir {log_path:?}: {e}");
+        if let Err(err) = std::fs::create_dir_all(log_path) {
+            eprintln!("[logging] failed to create log dir {log_path:?}: {err}");
             return;
         }
     }
@@ -141,8 +144,8 @@ pub fn log_this(data: LogData) {
     let filename = Path::new(log_path).join(format!("{}.log", timestamp.format("%Y-%m-%d")));
     let mut file = match OpenOptions::new().append(true).create(true).open(filename) {
         Ok(f) => f,
-        Err(e) => {
-            eprintln!("[logging] failed to open log file: {e}");
+        Err(err) => {
+            eprintln!("[logging] failed to open log file: {err}");
             return;
         }
     };
@@ -160,6 +163,7 @@ pub fn log_this(data: LogData) {
         LogImportance::Warning => (WARNING_TAG, "WARNING"),
         LogImportance::Info => (INFO_TAG, "INFO"),
         LogImportance::Debug => (DEBUG_TAG, "DEBUG"),
+        LogImportance::Trace => (TRACE_TAG, "TRACE"),
     };
 
     let line = time_utils::format_log_line(
@@ -167,11 +171,11 @@ pub fn log_this(data: LogData) {
         &message,
         &timestamp.format("%Y-%m-%d %H:%M:%S").to_string(),
     );
-    if let Err(e) = file.write_all(line.as_bytes()) {
-        eprintln!("[logging] failed to write to log file: {e}");
+    if let Err(err) = file.write_all(line.as_bytes()) {
+        eprintln!("[logging] failed to write to log file: {err}");
     }
 
-    println!("{} {} {}", timestamp.format("%H:%M:%S"), tag.0, message);
+    print_console(timestamp.format("%H:%M:%S").to_string(), tag.0, &message);
 }
 
 /// Unwraps a successful value, or logs a message and panics on failure.
@@ -218,5 +222,14 @@ impl<T> LogExpect<T> for Option<T> {
                 panic!("{}", msg);
             }
         }
+    }
+}
+/// Prints one console log line, to stdout when the `stdout` feature is enabled,
+/// otherwise to stderr.
+fn print_console(timestamp: String, tag: &str, message: &str) {
+    if cfg!(feature = "stdout") {
+        println!("{timestamp} {tag} {message}");
+    } else {
+        eprintln!("{timestamp} {tag} {message}");
     }
 }

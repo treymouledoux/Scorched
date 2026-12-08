@@ -9,16 +9,22 @@ mod macro_caller {
 
 #[test]
 fn default_logging_preserves_all_levels_prefix_and_success_values() {
-    use scorched::{enabled, log_this, set_log_prefix, LogData, LogExpect, LogImportance};
+    use scorched::{
+        enabled, log_this, set_log_prefix, set_min_log_level, LogData, LogExpect, LogImportance,
+    };
     let logs = common::Logs::new("default", scorched::set_logging_path);
     assert!(scorched::LOG_PATH.get().unwrap().ends_with('/'));
     set_log_prefix("[app]".into());
+
+    // Set the threshold to the lowest level so every level is enabled by default.
+    set_min_log_level(LogImportance::Trace);
 
     for (level, tag) in [
         (LogImportance::Error, "ERROR"),
         (LogImportance::Warning, "WARNING"),
         (LogImportance::Info, "INFO"),
         (LogImportance::Debug, "DEBUG"),
+        (LogImportance::Trace, "TRACE"),
     ] {
         assert!(enabled(level));
         log_this(LogData {
@@ -44,11 +50,11 @@ fn default_logging_preserves_all_levels_prefix_and_success_values() {
     );
 
     let text = logs.read();
-    for tag in ["ERROR", "WARNING", "INFO", "DEBUG"] {
+    for tag in ["ERROR", "WARNING", "INFO", "DEBUG", "TRACE"] {
         assert!(text.contains(&format!("[{tag}] [app] default-{tag}\n")));
     }
     assert!(text.contains("[INFO] [app] macro-42\n"));
     assert!(text.contains("[DEBUG] [app] evaluations-1\n"));
     assert!(!text.contains("success-must-not-log"));
-    assert_eq!(text.lines().count(), 6);
+    assert_eq!(text.lines().count(), 7);
 }

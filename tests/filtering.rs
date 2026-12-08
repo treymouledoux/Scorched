@@ -9,6 +9,7 @@ fn emit_macro(level: LogImportance, message: &str) {
         LogImportance::Warning => scorched::logf!(Warning, "{}", message),
         LogImportance::Info => scorched::logf!(Info, "{}", message),
         LogImportance::Debug => scorched::logf!(Debug, "{}", message),
+        LogImportance::Trace => scorched::logf!(Trace, "{}", message),
     }
 }
 

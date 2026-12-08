@@ -12,3 +12,6 @@ pub(crate) const INFO_TAG: &str = "\x1b[37m[INFO]\x1b[0m";
 
 /// Debug tag displays pink.
 pub(crate) const DEBUG_TAG: &str = "\x1b[35m[DEBUG]\x1b[0m";
+
+/// Trace tag displays dim gray.
+pub(crate) const TRACE_TAG: &str = "\x1b[90m[TRACE]\x1b[0m";

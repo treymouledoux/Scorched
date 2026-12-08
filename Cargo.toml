@@ -1,13 +1,18 @@
 [package]
 name = "scorched"
 description = "A simple logging library for scorching all those pesky bugs."
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 rust-version = "1.70"
 license = "MIT"
 repository = "https://github.com/treymouledoux/Scorched"
 readme = "README.md"
 include = ["/src/**", "/tests/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+
+[features]
+default = []
+# When enabled, console output is written to stdout instead of the default stderr.
+stdout = []
 
 [dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["std"] }
